@@ -17,11 +17,11 @@ export function Skills() {
                 <div className="flex h-24 items-center justify-center md:h-28">
                   <Image
                     src={s.src}
-                    alt=""
-                    width={s.w}
-                    height={s.h}
+                    alt={s.name}
+                    width={s.w || 360}
+                    height={s.h || 360}
                     sizes="112px"
-                    className="max-h-full w-auto max-w-[8rem] object-contain transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:scale-110"
+                    className="h-16 w-16 md:h-20 md:w-20 object-contain transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:scale-110"
                   />
                 </div>
                 <span className="font-display text-lg font-medium tracking-tight">{s.name}</span>
