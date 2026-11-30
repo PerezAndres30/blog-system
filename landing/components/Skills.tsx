@@ -15,14 +15,20 @@ export function Skills() {
             <Reveal as="li" key={s.name} index={i % 4}>
               <div className="group flex h-full flex-col items-center justify-center gap-4 rounded-[var(--radius-card)] border border-border bg-surface p-5 transition-all duration-[220ms] hover:-translate-y-1.5 hover:border-accent hover:bg-surface-2 md:p-6">
                 <div className="flex h-24 items-center justify-center md:h-28">
-                  <Image
-                    src={s.src}
-                    alt={s.name}
-                    width={s.w || 360}
-                    height={s.h || 360}
-                    sizes="112px"
-                    className="h-16 w-16 md:h-20 md:w-20 object-contain transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:scale-110"
-                  />
+                  {s.src ? (
+                    <img
+                      src={s.src}
+                      alt={s.name}
+                      className="h-16 w-16 md:h-20 md:w-20 object-contain transition-transform duration-300 ease-[var(--ease-out-expo)] group-hover:scale-110"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = 'none';
+                      }}
+                    />
+                  ) : (
+                    <div className="flex h-16 w-16 md:h-20 md:w-20 items-center justify-center rounded-2xl bg-surface-2 border border-border text-accent-ink font-bold text-2xl">
+                      {s.name ? s.name.charAt(0).toUpperCase() : '?'}
+                    </div>
+                  )}
                 </div>
                 <span className="font-display text-lg font-medium tracking-tight">{s.name}</span>
               </div>
