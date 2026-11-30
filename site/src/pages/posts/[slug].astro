@@ -3,11 +3,14 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts');
-  return posts.map((post) => ({ params: { slug: post.data.slug }, props: { post } }));
+  const allPosts = await getCollection('posts');
+  return allPosts.map((post) => {
+    const related = allPosts.filter((p) => p.data.slug !== post.data.slug).slice(0, 2);
+    return { params: { slug: post.data.slug }, props: { post, related } };
+  });
 }
 
-const { post } = Astro.props;
+const { post, related = [] } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const { Content } = await render(post);
 const d = post.data;
@@ -18,65 +21,91 @@ const fmt = (x: Date) =>
 // Estimate reading time
 const bodyWords = post.body ? post.body.trim().split(/\s+/).length : 250;
 const readTimeMin = Math.max(1, Math.ceil(bodyWords / 200));
-const catLabel = d.categories?.length > 0 ? ` · ${d.categories.join(', ')}` : '';
 ---
 
-<Base title={`${d.title} | Mi blog`} description={d.excerpt} cover={d.cover}>
-  <!-- Back button matching Figma -->
-  <div style="margin-bottom: 2rem;">
+<Base title={`${d.title} | Andrés Pérez`} description={d.excerpt} cover={d.cover} isArticle={true}>
+  <!-- Top Navigation & Return -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.25rem;">
     <a
       href={`${base}/`}
-      style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; color: #94a3b8; font-weight: 500; text-decoration: none;"
+      style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; color: #94a3b8; font-weight: 600; text-decoration: none; transition: color 0.15s ease;"
+      class="back-link"
     >
-      ← Volver a artículos
+      <span>←</span> Volver a artículos
     </a>
+
+    {d.categories?.length > 0 && (
+      <span style="background: rgba(99, 102, 241, 0.12); border: 1px solid rgba(99, 102, 241, 0.25); color: #a5b4fc; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.2rem 0.65rem; border-radius: 9999px;">
+        {d.categories[0]}
+      </span>
+    )}
   </div>
 
   <article>
-    <!-- Title matching Figma Screen 12 -->
-    <h1
-      style="font-size: 2.5rem; font-weight: 800; letter-spacing: -0.025em; color: #fff; line-height: 1.2; margin: 0 0 1rem;"
-    >
-      {d.title}
-    </h1>
+    <!-- Article Header -->
+    <header style="margin-bottom: 2.5rem;">
+      <h1
+        style="font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; letter-spacing: -0.03em; color: #fff; line-height: 1.2; margin: 0 0 1.25rem;"
+      >
+        {d.title}
+      </h1>
 
-    <!-- Metadata line matching Figma: "2 de noviembre de 2026 · AWS · 5 min de lectura" -->
-    <div
-      style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; font-size: 0.875rem; color: #64748b; margin-bottom: 2rem; padding-bottom: 1.25rem; border-bottom: 1px solid #1e293b;"
-    >
-      <div>
-        <span>{fmt(d.date)}{catLabel}</span>
-        <span> · {readTimeMin} min de lectura</span>
-      </div>
-      {d.tags?.length > 0 && (
-        <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
-          {d.tags.map((t: string) => (
-            <span style="background: rgba(30, 41, 59, 0.6); color: #94a3b8; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 9999px;">
-              #{t}
-            </span>
-          ))}
-        </div>
+      {d.excerpt && (
+        <p style="font-size: 1.2rem; color: #94a3b8; line-height: 1.6; margin: 0 0 1.75rem; font-weight: 400;">
+          {d.excerpt}
+        </p>
       )}
-    </div>
 
-    <!-- Cover Image matching Figma Screen 12 -->
+      <!-- Author and Metadata Bar -->
+      <div
+        style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 1rem 0; border-top: 1px solid #1e293b; border-bottom: 1px solid #1e293b;"
+      >
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #ec4899); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 0.85rem; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);">
+            AP
+          </div>
+          <div>
+            <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">Andrés Pérez</div>
+            <div style="font-size: 0.8rem; color: #64748b;">
+              <span>{fmt(d.date)}</span>
+              <span> · ⏱️ {readTimeMin} min de lectura</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Share buttons */}
+        <div style="display: flex; align-items: center; gap: 0.5rem;" id="share-buttons">
+          <button
+            id="copy-link-btn"
+            style="background: #0d121f; border: 1px solid #1e293b; color: #94a3b8; padding: 0.35rem 0.75rem; border-radius: 0.4rem; font-size: 0.75rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem; transition: all 0.15s ease;"
+            title="Copiar enlace del artículo"
+          >
+            🔗 <span id="copy-btn-text">Compartir</span>
+          </button>
+          <a
+            id="share-wa-btn"
+            target="_blank"
+            rel="noopener"
+            style="background: #0d121f; border: 1px solid #1e293b; color: #34d399; padding: 0.35rem 0.65rem; border-radius: 0.4rem; font-size: 0.8rem; text-decoration: none;"
+            title="Compartir por WhatsApp"
+          >
+            💬
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Cover Image with elegant presentation -->
     {d.cover && (
       <div
-        style="margin-bottom: 2.5rem; border-radius: 0.75rem; overflow: hidden; border: 1px solid #1e293b; background: #0d121f;"
+        style="margin-bottom: 3rem; border-radius: 1rem; overflow: hidden; border: 1px solid #1e293b; background: #0d121f; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);"
       >
         <img
           src={d.cover}
           alt={d.title}
-          style="width: 100%; height: auto; max-height: 420px; object-fit: cover; display: block;"
+          style="width: 100%; height: auto; max-height: 480px; object-fit: cover; display: block;"
         />
       </div>
-    )}
-
-    <!-- Excerpt / Subheading -->
-    {d.excerpt && (
-      <p style="font-size: 1.2rem; color: #94a3b8; line-height: 1.6; margin: 0 0 2rem; font-style: italic; border-left: 3px solid #6366f1; padding-left: 1.25rem;">
-        {d.excerpt}
-      </p>
     )}
 
     <!-- Prose markdown content -->
@@ -84,19 +113,135 @@ const catLabel = d.categories?.length > 0 ? ` · ${d.categories.join(', ')}` : '
       <Content />
     </div>
 
-    <!-- Bottom return link matching Figma Screen 12 ("← Volver") -->
-    <div style="margin-top: 4rem; padding-top: 2rem; border-top: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center;">
+    <!-- Tags if any -->
+    {d.tags?.length > 0 && (
+      <div style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid #1e293b; display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+        <span style="font-size: 0.8rem; color: #64748b; font-weight: 600;">Temas relacionados:</span>
+        {d.tags.map((t: string) => (
+          <span style="background: rgba(30, 41, 59, 0.7); color: #cbd5e1; font-size: 0.8rem; padding: 0.25rem 0.65rem; border-radius: 9999px; border: 1px solid #334155;">
+            #{t}
+          </span>
+        ))}
+      </div>
+    )}
+
+    <!-- Author Box (Medium/HubSpot style) -->
+    <div style="margin-top: 3.5rem; background: #0d121f; border: 1px solid #1e293b; border-radius: 1rem; padding: 1.75rem; display: flex; gap: 1.25rem; align-items: center;">
+      <div style="width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #ec4899); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 1.2rem; flex-shrink: 0; box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);">
+        AP
+      </div>
+      <div>
+        <div style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 0.25rem;">
+          Escrito por Andrés Pérez
+        </div>
+        <p style="font-size: 0.875rem; color: #94a3b8; line-height: 1.5; margin: 0 0 0.65rem;">
+          Estudiante de Ingeniería en Tecnologías de la Información & Desarrollador de Software. Construyo arquitecturas escalables, aplicaciones web e interfaces modernas.
+        </p>
+        <div style="display: flex; gap: 0.75rem; font-size: 0.8rem;">
+          <a href="https://perezandres30.github.io/Landing_Presentation/" target="_blank" rel="noopener" style="color: #818cf8; text-decoration: none; font-weight: 600;">
+            Ver Portafolio ↗
+          </a>
+          <span style="color: #475569;">·</span>
+          <a href="https://github.com/PerezAndres30" target="_blank" rel="noopener" style="color: #818cf8; text-decoration: none; font-weight: 600;">
+            GitHub ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sigue leyendo / Next Articles -->
+    {related.length > 0 && (
+      <div style="margin-top: 4rem; padding-top: 2.5rem; border-top: 1px solid #1e293b;">
+        <h3 style="font-size: 1.35rem; font-weight: 800; color: #fff; margin: 0 0 1.5rem; letter-spacing: -0.02em;">
+          Sigue leyendo
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+          {related.map((rel: any) => (
+            <a
+              href={`${base}/posts/${rel.data.slug}/`}
+              class="related-card"
+              style="display: block; background: #0d121f; border: 1px solid #1e293b; border-radius: 0.85rem; padding: 1.25rem; text-decoration: none; transition: all 0.2s ease;"
+            >
+              <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.4rem; text-transform: capitalize;">
+                {fmt(rel.data.date)}
+              </div>
+              <h4 style="font-size: 1.1rem; font-weight: 700; color: #fff; margin: 0 0 0.4rem; line-height: 1.35;">
+                {rel.data.title}
+              </h4>
+              {rel.data.excerpt && (
+                <p style="font-size: 0.85rem; color: #94a3b8; line-height: 1.5; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                  {rel.data.excerpt}
+                </p>
+              )}
+            </a>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <!-- Bottom return button -->
+    <div style="margin-top: 3.5rem; text-align: center;">
       <a
         href={`${base}/`}
-        style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; font-weight: 600; color: #818cf8; text-decoration: none;"
+        style="display: inline-flex; align-items: center; gap: 0.5rem; background: #0d121f; border: 1px solid #334155; color: #cbd5e1; padding: 0.65rem 1.5rem; border-radius: 9999px; font-size: 0.9rem; font-weight: 600; text-decoration: none; transition: all 0.2s ease;"
+        class="bottom-return-btn"
       >
-        ← Volver
+        ← Volver a todos los artículos
       </a>
-      <span style="font-size: 0.85rem; color: #64748b;">
-        Mi blog · Publicación técnica
-      </span>
     </div>
   </article>
+
+  <style>
+    .back-link:hover {
+      color: #fff !important;
+    }
+    .back-link:hover span {
+      transform: translateX(-3px);
+    }
+    .back-link span {
+      transition: transform 0.15s ease;
+      display: inline-block;
+    }
+
+    .related-card:hover {
+      border-color: #6366f1 !important;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .bottom-return-btn:hover {
+      background: #1e293b !important;
+      color: #fff !important;
+      border-color: #6366f1 !important;
+    }
+  </style>
+
+  <!-- Share Toolbar Script -->
+  <script is:inline>
+    const copyBtn = document.getElementById('copy-link-btn');
+    const copyText = document.getElementById('copy-btn-text');
+    const shareWaBtn = document.getElementById('share-wa-btn');
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          if (copyText) copyText.innerText = '¡Copiado!';
+          copyBtn.style.borderColor = '#34d399';
+          copyBtn.style.color = '#34d399';
+          setTimeout(() => {
+            if (copyText) copyText.innerText = 'Compartir';
+            copyBtn.style.borderColor = '#1e293b';
+            copyBtn.style.color = '#94a3b8';
+          }, 2000);
+        });
+      });
+    }
+
+    if (shareWaBtn) {
+      const title = document.title;
+      shareWaBtn.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(title + ' ' + window.location.href)}`;
+    }
+  </script>
 
   <!-- Métricas: una visita por pestaña (sessionStorage), sin cookies y sin guardar datos personales -->
   <script is:inline define:vars={{ postId: d.post_id, metricsUrl }}>
