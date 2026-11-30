@@ -1,0 +1,96 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return posts.map((post) => ({ params: { slug: post.data.slug }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { Content } = await render(post);
+const d = post.data;
+const metricsUrl = import.meta.env.PUBLIC_METRICS_URL ?? '';
+const fmt = (x: Date) => x.toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+// Estimation of read time
+const bodyWords = post.body ? post.body.trim().split(/\s+/).length : 200;
+const readTimeMin = Math.max(1, Math.ceil(bodyWords / 200));
+---
+<Base title={`${d.title} | DevBlog`} description={d.excerpt} cover={d.cover}>
+  <div style="margin-bottom: 2rem;">
+    <a href={`${base}/`} style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.9rem; color: var(--fg-muted); font-weight: 500;">
+      ← Volver a artículos
+    </a>
+  </div>
+
+  <article>
+    <header style="margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line);">
+      <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+        {d.categories.map((c: string) => (
+          <span class="badge">{c}</span>
+        ))}
+      </div>
+
+      <h1 style="font-size: 2.5rem; font-weight: 800; letter-spacing: -0.03em; color: #fff; line-height: 1.2; margin: 0 0 1rem;">
+        {d.title}
+      </h1>
+
+      {d.excerpt && (
+        <p style="font-size: 1.2rem; color: var(--fg-muted); line-height: 1.6; margin: 0 0 1.25rem;">
+          {d.excerpt}
+        </p>
+      )}
+
+      <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; font-size: 0.875rem; color: var(--fg-subtle);">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+          <span>📅 {fmt(d.date)}</span>
+          <span>⏱️ {readTimeMin} min de lectura</span>
+        </div>
+        <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+          {d.tags.map((t: string) => (
+            <span class="badge badge-tag">#{t}</span>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    {d.cover && (
+      <div style="margin-bottom: 2.5rem; border-radius: 1rem; overflow: hidden; border: 1px solid var(--line);">
+        <img src={d.cover} alt={d.title} style="width: 100%; height: auto; display: block; object-fit: cover; max-height: 450px;" />
+      </div>
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <!-- Barra de compartir y pie de post -->
+    <footer style="margin-top: 3.5rem; padding-top: 2rem; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <a href={`${base}/`} class="badge" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+        ← Ver más artículos
+      </a>
+      <div style="color: var(--fg-subtle); font-size: 0.85rem;">
+        ¿Te gustó el artículo? Compártelo en tus redes.
+      </div>
+    </footer>
+  </article>
+
+  <!-- Métricas: una visita por pestaña (sessionStorage), sin cookies y sin guardar datos personales -->
+  <script is:inline define:vars={{ postId: d.post_id, metricsUrl }}>
+    (function () {
+      if (!metricsUrl || navigator.doNotTrack === '1') return;
+      var key = 'sid';
+      var sid = sessionStorage.getItem(key);
+      if (!sid) { sid = crypto.randomUUID(); sessionStorage.setItem(key, sid); }
+      var query = 'mutation($p:Int!,$s:String!){ track(postId:$p, sessionId:$s){ accepted } }';
+      fetch(metricsUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: query, variables: { p: postId, s: sid } }),
+        keepalive: true,
+      }).catch(function () {});
+    })();
+  </script>
+</Base>

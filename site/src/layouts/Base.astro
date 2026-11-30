@@ -1,0 +1,245 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+  cover?: string | null;
+}
+const { title, description = '', cover } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<!doctype html>
+<html lang="es" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    {cover && <meta property="og:image" content={cover} />}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+        --bg: #090d16;
+        --bg-subtle: #0f172a;
+        --card-bg: rgba(17, 24, 39, 0.7);
+        --card-border: rgba(255, 255, 255, 0.08);
+        --card-border-hover: rgba(99, 102, 241, 0.4);
+        --fg: #f8fafc;
+        --fg-muted: #94a3b8;
+        --fg-subtle: #64748b;
+        --accent: #6366f1;
+        --accent-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+        --accent-glow: rgba(99, 102, 241, 0.15);
+        --line: #1e293b;
+      }
+      
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: var(--font-sans);
+        color: var(--fg);
+        background-color: var(--bg);
+        background-image: 
+          radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+          radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.08) 0px, transparent 50%),
+          radial-gradient(at 50% 100%, rgba(236, 72, 153, 0.05) 0px, transparent 50%);
+        background-attachment: fixed;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.65;
+        font-size: 16px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 820px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+
+      /* Navbar */
+      header.navbar {
+        border-bottom: 1px solid var(--line);
+        background: rgba(9, 13, 22, 0.8);
+        backdrop-filter: blur(12px);
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 4rem;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        color: var(--fg);
+        font-weight: 800;
+        font-size: 1.2rem;
+        letter-spacing: -0.02em;
+      }
+      .logo-badge {
+        background: var(--accent-gradient);
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.6rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1rem;
+        box-shadow: 0 0 16px var(--accent-glow);
+      }
+      .nav-links {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+      }
+      .nav-link {
+        color: var(--fg-muted);
+        text-decoration: none;
+        font-size: 0.925rem;
+        font-weight: 500;
+        transition: color 0.15s ease;
+      }
+      .nav-link:hover { color: #fff; }
+
+      /* Footer */
+      footer {
+        margin-top: auto;
+        border-top: 1px solid var(--line);
+        padding: 3rem 0;
+        color: var(--fg-subtle);
+        font-size: 0.875rem;
+      }
+      .footer-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: gap;
+        gap: 1rem;
+      }
+
+      /* Content Styling */
+      a { color: #818cf8; text-decoration: none; transition: all 0.15s ease; }
+      a:hover { color: #a5b4fc; }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.2rem 0.65rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 9999px;
+        background: rgba(99, 102, 241, 0.12);
+        color: #a5b4fc;
+        border: 1px solid rgba(99, 102, 241, 0.25);
+      }
+      .badge-tag {
+        background: rgba(148, 163, 184, 0.1);
+        color: #94a3b8;
+        border: 1px solid rgba(148, 163, 184, 0.15);
+      }
+
+      /* Article markdown rendered */
+      .prose {
+        color: #cbd5e1;
+        font-size: 1.1rem;
+        line-height: 1.8;
+      }
+      .prose h1, .prose h2, .prose h3, .prose h4 {
+        color: #fff;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin-top: 2.25rem;
+        margin-bottom: 0.85rem;
+      }
+      .prose h1 { font-size: 2.1rem; }
+      .prose h2 { font-size: 1.6rem; border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; }
+      .prose h3 { font-size: 1.3rem; }
+      .prose p { margin-bottom: 1.5rem; }
+      .prose code {
+        font-family: var(--font-mono);
+        font-size: 0.9em;
+        background: rgba(30, 41, 59, 0.8);
+        padding: 0.2em 0.4em;
+        border-radius: 0.35em;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        color: #f472b6;
+      }
+      .prose pre {
+        background: #0f172a !important;
+        border: 1px solid var(--line);
+        padding: 1.25rem;
+        border-radius: 0.75rem;
+        overflow-x: auto;
+        margin: 1.75rem 0;
+      }
+      .prose pre code {
+        background: transparent;
+        padding: 0;
+        border: none;
+        color: #e2e8f0;
+      }
+      .prose blockquote {
+        border-left: 4px solid var(--accent);
+        margin: 1.5rem 0;
+        padding: 0.5rem 0 0.5rem 1.25rem;
+        color: #94a3b8;
+        font-style: italic;
+        background: rgba(99, 102, 241, 0.04);
+        border-radius: 0 0.5rem 0.5rem 0;
+      }
+      .prose img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 0.75rem;
+        border: 1px solid var(--line);
+        margin: 1.5rem 0;
+      }
+      .prose ul, .prose ol {
+        padding-left: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+      .prose li { margin-bottom: 0.5rem; }
+    </style>
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container navbar-inner">
+        <a href={`${base}/`} class="logo">
+          <div class="logo-badge">✦</div>
+          <span>DevBlog</span>
+        </a>
+        <nav class="nav-links">
+          <a href={`${base}/`} class="nav-link">Artículos</a>
+          <a href={`${base}/#categorias`} class="nav-link">Temas</a>
+          <a href={import.meta.env.PUBLIC_LANDING_URL || "http://localhost:3000"} target="_blank" rel="noopener noreferrer" class="badge">Mi Portafolio ↗</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container" style="padding-top: 2.5rem; padding-bottom: 4rem;">
+      <slot />
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <div>
+          <span style="font-weight: 600; color: #fff;">DevBlog</span> — Sistema Jamstack con Astro & CMS FastAPI
+        </div>
+        <div>
+          © {new Date().getFullYear()} Todos los derechos reservados.
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

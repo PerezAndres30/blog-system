@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////data/cms.db   # el archivo vive en el volumen
+    volumes:
+      - cms_data:/data
+    ports:
+      - "8000:8000"
+
+volumes:
+  cms_data:

@@ -1,0 +1,158 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const posts = (await getCollection('posts')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const fmt = (d: Date) => d.toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+
+// Extract all categories
+const allCategories = Array.from(new Set(posts.flatMap(p => p.data.categories)));
+---
+<Base title="DevBlog | Artículos y Notas de Desarrollo" description="Publicaciones técnicas, experiencias y tutoriales sobre desarrollo de software y arquitectura.">
+  <div style="margin-bottom: 3.5rem; text-align: center;">
+    <div class="badge" style="margin-bottom: 1rem;">Blog de Ingeniería & Aprendizaje</div>
+    <h1 style="font-size: 2.75rem; font-weight: 800; letter-spacing: -0.03em; margin: 0.5rem 0 1rem; color: #fff; line-height: 1.15;">
+      Exploraciones de <span style="background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Código y Sistemas</span>
+    </h1>
+    <p style="font-size: 1.15rem; color: var(--fg-muted); max-width: 580px; margin: 0 auto;">
+      Artículos sobre backend, arquitectura en la nube, frontend y buenas prácticas en ingeniería de software.
+    </p>
+
+    <!-- Barra de búsqueda interactiva client-side -->
+    <div style="max-width: 500px; margin: 2rem auto 0; position: relative;">
+      <input
+        type="text"
+        id="search-input"
+        placeholder="Buscar artículos por título, tema o tag..."
+        style="width: 100%; padding: 0.85rem 1.25rem 0.85rem 2.85rem; border-radius: 9999px; background: rgba(15, 23, 42, 0.8); border: 1px solid var(--line); color: #fff; font-size: 0.95rem; outline: none; transition: border-color 0.2s;"
+        onfocus="this.style.borderColor='var(--accent)'"
+        onblur="this.style.borderColor='var(--line)'"
+      />
+      <span style="position: absolute; left: 1.1rem; top: 50%; transform: translateY(-50%); color: var(--fg-subtle); pointer-events: none;">
+        🔍
+      </span>
+    </div>
+
+    {allCategories.length > 0 && (
+      <div id="categorias" style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem;">
+        <button class="cat-filter active" data-cat="all">Todos ({posts.length})</button>
+        {allCategories.map(cat => (
+          <button class="cat-filter" data-cat={cat}>{cat}</button>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <div id="posts-container" style="display: flex; flex-direction: column; gap: 1.5rem;">
+    {posts.length === 0 && (
+      <div style="text-align: center; padding: 4rem 2rem; background: var(--card-bg); border-radius: 1rem; border: 1px dashed var(--line);">
+        <p style="font-size: 1.25rem; color: var(--fg-muted); margin: 0;">Todavía no hay artículos publicados en el blog.</p>
+        <p style="font-size: 0.9rem; color: var(--fg-subtle); margin-top: 0.5rem;">Crea y publica un artículo desde el panel CMS para verlo aquí.</p>
+      </div>
+    )}
+
+    {posts.map((p) => (
+      <article
+        class="post-card"
+        data-title={p.data.title.toLowerCase()}
+        data-categories={p.data.categories.join(',')}
+        data-tags={p.data.tags.join(',')}
+        style="background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 1rem; padding: 1.75rem; transition: all 0.25s ease; position: relative;"
+      >
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            {p.data.categories.map((c: string) => (
+              <span class="badge">{c}</span>
+            ))}
+          </div>
+          <time datetime={p.data.date.toISOString()} style="font-size: 0.85rem; color: var(--fg-subtle);">
+            {fmt(p.data.date)}
+          </time>
+        </div>
+
+        <h2 style="font-size: 1.45rem; font-weight: 700; margin: 0 0 0.6rem; letter-spacing: -0.015em;">
+          <a href={`${base}/posts/${p.data.slug}/`} style="color: #fff; text-decoration: none;">
+            {p.data.title}
+          </a>
+        </h2>
+
+        {p.data.excerpt && (
+          <p style="color: var(--fg-muted); margin: 0 0 1.25rem; font-size: 0.975rem; line-height: 1.6;">
+            {p.data.excerpt}
+          </p>
+        )}
+
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 1rem; margin-top: 0.5rem;">
+          <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+            {p.data.tags.map((t: string) => (
+              <span class="badge badge-tag">#{t}</span>
+            ))}
+          </div>
+          <a href={`${base}/posts/${p.data.slug}/`} style="font-size: 0.875rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.25rem;">
+            Leer artículo →
+          </a>
+        </div>
+      </article>
+    ))}
+  </div>
+
+  <style>
+    .post-card:hover {
+      border-color: var(--card-border-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.5);
+    }
+    .cat-filter {
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid var(--line);
+      color: var(--fg-muted);
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.825rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cat-filter:hover {
+      color: #fff;
+      border-color: rgba(99, 102, 241, 0.4);
+    }
+    .cat-filter.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+  </style>
+
+  <script is:inline>
+    const searchInput = document.getElementById('search-input');
+    const posts = document.querySelectorAll('.post-card');
+    const catButtons = document.querySelectorAll('.cat-filter');
+    let activeCat = 'all';
+
+    function filterPosts() {
+      const q = (searchInput?.value || '').toLowerCase().trim();
+      posts.forEach(card => {
+        const title = card.getAttribute('data-title') || '';
+        const cats = card.getAttribute('data-categories') || '';
+        const tags = card.getAttribute('data-tags') || '';
+        const matchesQuery = !q || title.includes(q) || cats.toLowerCase().includes(q) || tags.toLowerCase().includes(q);
+        const matchesCat = activeCat === 'all' || cats.includes(activeCat);
+        card.style.display = (matchesQuery && matchesCat) ? 'block' : 'none';
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', filterPosts);
+    }
+
+    catButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        catButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeCat = btn.getAttribute('data-cat') || 'all';
+        filterPosts();
+      });
+    });
+  </script>
+</Base>

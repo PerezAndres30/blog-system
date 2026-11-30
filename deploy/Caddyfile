@@ -1,0 +1,12 @@
+# Caddy pide y renueva solos los certificados HTTPS (Let's Encrypt).
+# Requisito: CMS_DOMAIN y METRICS_DOMAIN deben apuntar a la IP pública de la instancia y los puertos 80 y 443 estar abiertos.
+
+{$CMS_DOMAIN} {
+	reverse_proxy cms-api:8000
+}
+
+{$METRICS_DOMAIN} {
+	reverse_proxy metrics-api:8002
+}
+
+# El Builder (8001) NO se publica: solo lo usa el CMS por la red interna.

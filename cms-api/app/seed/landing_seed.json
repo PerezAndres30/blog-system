@@ -1,0 +1,208 @@
+{
+  "profile": {
+    "site": {
+      "name": "Andrés Pérez",
+      "title": "Andrés Pérez | Desarrollo de software, frontend y UI/UX",
+      "description": "Portafolio de Andrés Pérez, estudiante de Ingeniería en Tecnologías de la Información e Innovación Digital en la Universidad Politécnica de Chiapas. Desarrollo web full stack, diseño de interfaces y proyectos desplegados en AWS.",
+      "whatsapp": "https://wa.me/529681176457?text=Hola%20Andr%C3%A9s,%20vi%20tu%20portafolio%20y%20me%20gustar%C3%ADa%20hablar%20contigo",
+      "github": "https://github.com/PerezAndres30",
+      "footer": "© 2026 Andrés Pérez. Diseño y desarrollo desde cero."
+    },
+    "nav": [
+      {
+        "label": "Sobre mí",
+        "href": "#sobre-mi"
+      },
+      {
+        "label": "Lenguajes",
+        "href": "#lenguajes"
+      },
+      {
+        "label": "Proyectos",
+        "href": "#proyectos"
+      },
+      {
+        "label": "Eventos",
+        "href": "#eventos"
+      },
+      {
+        "label": "Certificaciones",
+        "href": "#certificaciones"
+      }
+    ],
+    "hero": {
+      "greeting": "Hola, soy",
+      "title_lines": [
+        "Andrés",
+        "Pérez"
+      ],
+      "tagline": "Build. Scale. Optimize.",
+      "description": "Estudiante de Ingeniería en Tecnologías de la Información e Innovación Digital en la Universidad Politécnica de Chiapas. Diseño y desarrollo software de punta a punta, desde la interfaz hasta el backend y su despliegue en la nube, y coordino equipos de desarrollo estudiantiles.",
+      "cta_label": "Ver mis proyectos",
+      "cta_href": "#proyectos",
+      "logo_alt": "Logotipo de Andrés Pérez",
+      "photo_alt": "Fotografía de Andrés Pérez"
+    },
+    "sections": {
+      "skills": {
+        "eyebrow": "Stack",
+        "title": "Lenguajes y tecnologías"
+      },
+      "projects": {
+        "eyebrow": "Trabajo",
+        "title": "Proyectos destacados"
+      },
+      "events": {
+        "eyebrow": "Comunidad",
+        "title": "Eventos"
+      },
+      "credentials": {
+        "eyebrow": "Formación",
+        "title": "Certificaciones y cursos"
+      }
+    }
+  },
+  "technologies": [
+    {
+      "name": "Java",
+      "image_url": "/img/tech-java.png",
+      "image_width": 194,
+      "image_height": 360
+    },
+    {
+      "name": "Python",
+      "image_url": "/img/tech-python.png",
+      "image_width": 342,
+      "image_height": 360
+    },
+    {
+      "name": "C++",
+      "image_url": "/img/tech-cpp.png",
+      "image_width": 262,
+      "image_height": 296
+    },
+    {
+      "name": "C",
+      "image_url": "/img/tech-c.png",
+      "image_width": 326,
+      "image_height": 360
+    },
+    {
+      "name": "HTML",
+      "image_url": "/img/tech-html.png",
+      "image_width": 256,
+      "image_height": 360
+    },
+    {
+      "name": "CSS",
+      "image_url": "/img/tech-css.png",
+      "image_width": 256,
+      "image_height": 360
+    },
+    {
+      "name": "MySQL",
+      "image_url": "/img/tech-mysql.png",
+      "image_width": 360,
+      "image_height": 297
+    },
+    {
+      "name": "Figma",
+      "image_url": "/img/tech-figma.png",
+      "image_width": 360,
+      "image_height": 174
+    }
+  ],
+  "credentials": [
+    {
+      "kind": "certificate",
+      "title": "Graduado de AWS Academy – Cloud Foundations",
+      "issuer": "Amazon Web Services (AWS)",
+      "year": "2025"
+    },
+    {
+      "kind": "course",
+      "title": "Introducción al IoT",
+      "issuer": "Cisco Networking Academy",
+      "year": "2025"
+    },
+    {
+      "kind": "course",
+      "title": "Fundamentos de Sistemas Operativos",
+      "issuer": "Cisco Networking Academy",
+      "year": "2025"
+    },
+    {
+      "kind": "course",
+      "title": "Soporte de Sistemas Operativos",
+      "issuer": "Cisco Networking Academy",
+      "year": "2025"
+    },
+    {
+      "kind": "course",
+      "title": "Fundamentos de Redes",
+      "issuer": "Cisco Networking Academy",
+      "year": "2025"
+    },
+    {
+      "kind": "course",
+      "title": "Estadística aplicada a los negocios",
+      "issuer": "Universidad Austral (Coursera)",
+      "year": "2025"
+    },
+    {
+      "kind": "course",
+      "title": "Introducción a la Minería de Datos",
+      "issuer": "Pontificia Universidad Católica de Chile (Coursera)",
+      "year": "2025"
+    }
+  ],
+  "events": [
+    {
+      "tag": "Expociencia",
+      "title": "Expociencia Chiapas 2026",
+      "description": "Presentación de DeepSky junto a mi equipo ante el público de Expociencia Chiapas 2026: una plataforma web que acerca la astronomía a través de datos reales de la NASA.",
+      "image_url": "/img/expociencia.jpg",
+      "image_alt": "Stand del proyecto DeepSky en Expociencia Chiapas 2026, con visitantes frente al póster y las laptops",
+      "image_width": 1600,
+      "image_height": 1200
+    }
+  ],
+  "projects": [
+    {
+      "title": "DeepSky",
+      "description": "Plataforma web de divulgación astronómica con datos de la NASA: imagen del día, seguimiento de asteroides cercanos a la Tierra, sistema solar en 3D, calendario de eventos, foro y retos de astrofotografía. Backend por capas con autenticación JWT, desplegado en AWS.",
+      "tech": [
+        "Java",
+        "Javalin",
+        "React",
+        "MySQL",
+        "AWS"
+      ]
+    },
+    {
+      "title": "MiniCatálogo",
+      "description": "Plataforma para que pequeños negocios creen y administren su catálogo digital. Los clientes consultan productos sin registrarse y envían su pedido por WhatsApp. Proyecto en equipo; mi aportación es el catálogo y la gestión de productos.",
+      "tech": [
+        "Frontend",
+        "UI/UX",
+        "Git"
+      ]
+    },
+    {
+      "title": "Calculadora de Combustible",
+      "description": "App Android que estima el costo de un viaje por persona a partir de la distancia, el rendimiento, el precio del combustible, los peajes y el número de pasajeros. Desarrollada en una semana, con liderazgo del proyecto y del análisis de requerimientos.",
+      "tech": [
+        "Kotlin",
+        "Jetpack Compose",
+        "MVVM"
+      ]
+    },
+    {
+      "title": "Generador de Reportes",
+      "description": "Aplicación en Python que automatiza la generación de reportes en formato PDF y Excel a partir de los datos de entrada.",
+      "tech": [
+        "Python"
+      ]
+    }
+  ]
+}

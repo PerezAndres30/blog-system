@@ -1,0 +1,70 @@
+# Producción en UNA instancia EC2: Caddy (HTTPS) + las 3 APIs + MongoDB.
+# PostgreSQL vive en Amazon RDS (DATABASE_URL). Si tu laboratorio no deja crear RDS, usa el perfil "localdb"
+# (Postgres en un contenedor): docker compose --profile localdb up -d  y pon DATABASE_URL apuntando a "postgres".
+# Solo Caddy publica puertos hacia Internet (80 y 443). Las APIs hablan entre sí por la red interna de Docker;
+# el Builder además queda en 127.0.0.1:8001 para que puedas consultar sus builds por SSH.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { CMS_DOMAIN: "${CMS_DOMAIN}", METRICS_DOMAIN: "${METRICS_DOMAIN}" }
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data          # aquí se guardan los certificados HTTPS
+      - caddy_config:/config
+    depends_on: [cms-api, metrics-api]
+
+  cms-api:
+    build: ../cms-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: "${DATABASE_URL}"
+      JWT_SECRET: "${JWT_SECRET}"
+      SERVICE_API_KEY: "${SERVICE_API_KEY}"
+      WEBHOOK_SECRET: "${WEBHOOK_SECRET}"
+      GENERATOR_URL: "http://builder-api:8001"
+      METRICS_URL: "http://metrics-api:8002/graphql"
+      METRICS_API_KEY: "${METRICS_API_KEY}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-http://localhost:3000}"
+
+  builder-api:
+    build: { context: .., dockerfile: builder-api/Dockerfile }
+    restart: unless-stopped
+    ports: ["127.0.0.1:8001:8001"]   # solo accesible desde la propia instancia (curl localhost:8001), nunca desde Internet
+    environment:
+      DATABASE_URL: "sqlite:////data/builder.db"
+      CMS_URL: "http://cms-api:8000"
+      CMS_API_KEY: "${SERVICE_API_KEY}"
+      WEBHOOK_SECRET: "${WEBHOOK_SECRET}"
+      SERVICE_API_KEY: "${BUILDER_API_KEY}"
+      METRICS_PUBLIC_URL: "https://${METRICS_DOMAIN}/graphql"
+      GITHUB_TOKEN: "${GITHUB_TOKEN:-}"
+      BLOG_PAGES_REPO: "${BLOG_PAGES_REPO:-}"
+      BLOG_PAGES_URL: "${BLOG_PAGES_URL:-}"
+      LANDING_PAGES_REPO: "${LANDING_PAGES_REPO:-}"
+      LANDING_PAGES_URL: "${LANDING_PAGES_URL:-}"
+    volumes: [builder_data:/data]
+
+  metrics-api:
+    build: ../metrics-api
+    restart: unless-stopped
+    depends_on: [mongo]
+    environment:
+      MONGO_URL: "mongodb://mongo:27017"
+      METRICS_API_KEY: "${METRICS_API_KEY}"
+      BLOG_ORIGINS: "${BLOG_ORIGINS}"
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes: [mongo_data:/data/db]
+
+  postgres:                       # solo con --profile localdb (si no puedes usar RDS)
+    image: postgres:16
+    profiles: ["localdb"]
+    restart: unless-stopped
+    environment: { POSTGRES_USER: cms, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-cms}", POSTGRES_DB: cms }
+    volumes: [pg_data:/var/lib/postgresql/data]
+
+volumes: { caddy_data: {}, caddy_config: {}, builder_data: {}, mongo_data: {}, pg_data: {} }
