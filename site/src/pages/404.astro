@@ -3,23 +3,32 @@ import Base from '../layouts/Base.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
-<Base title="404 | Página no encontrada - Mi blog">
-  <div style="text-align: center; padding: 5rem 1rem;">
-    <!-- 404 Heading matching Figma Screen 14 -->
-    <div style="font-size: 5rem; font-weight: 800; color: #6366f1; line-height: 1; margin-bottom: 1rem; letter-spacing: -0.05em;">
+<Base title="404 | Página no encontrada - AnData">
+  <div style="text-align: center; padding: 6rem 1rem;">
+    <div style="font-size: 6rem; font-weight: 800; color: var(--color-accent); line-height: 1; margin-bottom: 1rem; letter-spacing: -0.05em; font-family: var(--font-display);">
       404
     </div>
-    <h1 style="font-size: 2rem; font-weight: 800; color: #fff; margin: 0 0 1rem;">
+    <h1 style="font-size: 2.25rem; font-weight: 700; color: var(--color-ink); margin: 0 0 1rem; font-family: var(--font-display);">
       Página no encontrada
     </h1>
-    <p style="font-size: 1.05rem; color: #94a3b8; max-width: 440px; margin: 0 auto 2rem; line-height: 1.6;">
+    <p style="font-size: 1.1rem; color: var(--color-text-secondary); max-width: 460px; margin: 0 auto 2.5rem; line-height: 1.6;">
       Es posible que el artículo se haya movido o eliminado, o que la dirección sea incorrecta.
     </p>
     <a
       href={`${base}/`}
-      style="display: inline-flex; align-items: center; gap: 0.5rem; background: #1e293b; color: #f8fafc; border: 1px solid #334155; padding: 0.75rem 1.5rem; border-radius: 0.5rem; font-size: 0.95rem; font-weight: 600; text-decoration: none;"
+      style="display: inline-flex; align-items: center; gap: 0.5rem; background: var(--color-ink); color: var(--color-background); border: none; padding: 0.75rem 1.75rem; border-radius: 9999px; font-size: 0.95rem; font-weight: 600; text-decoration: none; transition: all 0.2s ease;"
+      class="return-btn-404"
     >
       ← Volver al inicio
     </a>
   </div>
+
+  <style>
+    .return-btn-404:hover {
+      background: var(--color-accent) !important;
+      color: #fff !important;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(255, 122, 89, 0.35);
+    }
+  </style>
 </Base>

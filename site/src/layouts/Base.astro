@@ -17,149 +17,152 @@ const landingUrl = 'https://perezandres30.github.io/Landing_Presentation/';
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {cover && <meta property="og:image" content={cover} />}
+    <link rel="icon" href={`${base}/img/logo-dark.png`} />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style is:global>
       :root {
-        --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-        --font-serif: 'Newsreader', serif;
+        /* Landing exact design tokens */
+        --color-background: #fff7ed;      /* cream */
+        --color-surface: #ffffff;
+        --color-surface-2: #fdebd8;       /* peach tint */
+        --color-border: #f0dcc8;
+        --color-ink: #2a2437;             /* deep plum: footer, headings, logo */
+        --color-text-primary: #2a2437;    /* 14:1 on background */
+        --color-text-secondary: #5e566e;  /* 6.9:1 on background */
+        --color-accent: #ff7a59;          /* coral: fills, buttons */
+        --color-accent-strong: #ff6440;
+        --color-accent-ink: #b8400f;      /* coral for text: 5.3:1 on background */
+        --color-on-accent: #2a2437;       /* 6.6:1 on accent */
+        --color-mint: #dcf3ee;
+        --color-mint-ink: #0f6b60;
+
+        --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+        --font-display: 'Inter Tight', 'Inter', ui-sans-serif, system-ui, sans-serif;
         --font-mono: 'JetBrains Mono', monospace;
-        --bg: #090d16;
-        --card-bg: #0d121f;
-        --card-hover: #131b2e;
-        --border: #1e293b;
-        --border-hover: #334155;
-        --text-main: #f8fafc;
-        --text-muted: #94a3b8;
-        --text-subtle: #64748b;
-        --accent: #6366f1;
-        --accent-glow: rgba(99, 102, 241, 0.25);
-        --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+
+        --radius-card: 1.5rem;
+        --container: 780px;
       }
 
       * { box-sizing: border-box; }
       
+      html {
+        scroll-behavior: smooth;
+        background: var(--color-background);
+      }
+
       body {
         margin: 0;
         font-family: var(--font-sans);
-        color: var(--text-main);
-        background-color: var(--bg);
+        color: var(--color-text-primary);
+        background-color: var(--color-background);
         min-height: 100vh;
         display: flex;
         flex-direction: column;
-        line-height: 1.65;
+        line-height: 1.6;
         font-size: 16px;
         -webkit-font-smoothing: antialiased;
       }
 
-      /* Container width matching modern editorial standard (720px for optimal reading) */
+      h1, h2, h3, h4, .font-display {
+        font-family: var(--font-display);
+        color: var(--color-ink);
+        letter-spacing: -0.025em;
+      }
+
+      /* Container width matching optimal reading layout */
       .content-column {
         width: 100%;
-        max-width: 740px;
+        max-width: var(--container);
         margin: 0 auto;
         padding: 0 1.5rem;
       }
 
-      /* Reading Progress Bar at the top */
+      /* Reading Progress Bar at the top in warm Coral */
       #reading-progress {
         position: fixed;
         top: 0;
         left: 0;
         height: 3px;
         width: 0%;
-        background: var(--accent-gradient);
+        background: var(--color-accent);
         z-index: 100;
         transition: width 0.1s ease-out;
       }
 
-      /* Header */
+      /* Header matching Landing aesthetic */
       header.site-header {
-        border-bottom: 1px solid var(--border);
-        background: rgba(9, 13, 22, 0.88);
-        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--color-border);
+        background: rgba(255, 247, 237, 0.85);
+        backdrop-filter: blur(16px);
         position: sticky;
         top: 0;
         z-index: 50;
-        transition: border-color 0.2s ease;
       }
 
       .header-inner {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        height: 64px;
+        height: 72px;
       }
 
       .site-brand {
-        font-size: 1.15rem;
-        font-weight: 800;
-        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
         text-decoration: none;
-        letter-spacing: -0.02em;
-        display: flex;
-        align-items: center;
-        gap: 0.65rem;
-      }
-
-      .site-brand-badge {
-        width: 2rem;
-        height: 2rem;
-        border-radius: 0.55rem;
-        background: var(--accent-gradient);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: #fff;
-        font-size: 0.95rem;
-        font-weight: 800;
-        box-shadow: 0 2px 10px rgba(99, 102, 241, 0.4);
       }
 
       .nav-link {
-        color: var(--text-muted);
+        color: var(--color-text-secondary);
         text-decoration: none;
-        font-size: 0.9rem;
+        font-size: 0.9375rem;
         font-weight: 500;
-        transition: all 0.15s ease;
-        padding: 0.35rem 0.65rem;
-        border-radius: 0.4rem;
+        transition: color 0.2s ease;
+        padding: 0.4rem 0.75rem;
+        border-radius: 9999px;
       }
       .nav-link:hover {
-        color: #fff;
-        background: rgba(255, 255, 255, 0.05);
+        color: var(--color-text-primary);
+        background: rgba(42, 36, 55, 0.05);
       }
 
       .nav-link-landing {
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        color: #818cf8;
-        background: rgba(99, 102, 241, 0.1);
-        border: 1px solid rgba(99, 102, 241, 0.25);
-        font-size: 0.85rem;
+        color: var(--color-ink);
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        font-size: 0.875rem;
         font-weight: 600;
-        padding: 0.35rem 0.8rem;
+        padding: 0.45rem 1rem;
         border-radius: 9999px;
         text-decoration: none;
         transition: all 0.2s ease;
       }
       .nav-link-landing:hover {
-        background: rgba(99, 102, 241, 0.2);
+        background: var(--color-accent);
         color: #fff;
-        border-color: #6366f1;
+        border-color: var(--color-accent);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(255, 122, 89, 0.3);
       }
 
       /* Editorial Prose / Article styling */
       .prose {
-        color: #e2e8f0;
+        color: var(--color-text-primary);
         font-size: 1.125rem;
         line-height: 1.8;
       }
 
       .prose h1, .prose h2, .prose h3, .prose h4 {
-        color: #fff;
-        font-weight: 800;
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-weight: 700;
         letter-spacing: -0.025em;
         margin-top: 2.5rem;
         margin-bottom: 0.85rem;
@@ -168,7 +171,7 @@ const landingUrl = 'https://perezandres30.github.io/Landing_Presentation/';
       .prose h1 { font-size: 2.25rem; }
       .prose h2 {
         font-size: 1.65rem;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--color-border);
         padding-bottom: 0.5rem;
         margin-top: 3rem;
       }
@@ -176,91 +179,89 @@ const landingUrl = 'https://perezandres30.github.io/Landing_Presentation/';
 
       .prose p {
         margin-bottom: 1.65rem;
-        color: #cbd5e1;
+        color: #3f394a;
       }
 
       .prose a {
-        color: #818cf8;
+        color: var(--color-accent-ink);
         text-decoration: underline;
         text-underline-offset: 3px;
         transition: color 0.15s ease;
       }
       .prose a:hover {
-        color: #a5b4fc;
+        color: var(--color-accent-strong);
       }
 
       .prose code {
         font-family: var(--font-mono);
         font-size: 0.88em;
-        background: rgba(30, 41, 59, 0.7);
+        background: var(--color-surface-2);
         padding: 0.2em 0.45em;
         border-radius: 0.35em;
-        color: #f472b6;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--color-accent-ink);
+        border: 1px solid var(--color-border);
       }
 
       .prose pre {
-        background: #0d121f !important;
-        border: 1px solid var(--border);
+        background: var(--color-ink) !important;
+        border: 1px solid var(--color-border);
         padding: 1.35rem;
-        border-radius: 0.85rem;
+        border-radius: 1rem;
         overflow-x: auto;
         margin: 2rem 0;
         position: relative;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        box-shadow: 0 10px 30px rgba(42, 36, 55, 0.15);
       }
 
       .prose pre code {
         background: transparent;
         padding: 0;
         border: none;
-        color: #e2e8f0;
+        color: #fff7ed;
         font-size: 0.9em;
         line-height: 1.6;
       }
 
       .prose blockquote {
-        border-left: 3px solid var(--accent);
+        border-left: 4px solid var(--color-accent);
         margin: 2rem 0;
-        padding: 0.75rem 1.25rem 0.75rem 1.5rem;
-        color: #cbd5e1;
+        padding: 0.85rem 1.25rem 0.85rem 1.5rem;
+        color: var(--color-text-secondary);
         font-size: 1.15rem;
         font-style: italic;
-        background: linear-gradient(90deg, rgba(99, 102, 241, 0.08) 0%, transparent 100%);
-        border-radius: 0 0.65rem 0.65rem 0;
+        background: var(--color-surface-2);
+        border-radius: 0 1rem 1rem 0;
       }
 
       .prose img {
         max-width: 100%;
         height: auto;
-        border-radius: 0.85rem;
-        border: 1px solid var(--border);
+        border-radius: 1rem;
+        border: 1px solid var(--color-border);
         margin: 2rem 0;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 10px 30px rgba(42, 36, 55, 0.08);
       }
 
       .prose ul, .prose ol {
         padding-left: 1.65rem;
         margin-bottom: 1.75rem;
-        color: #cbd5e1;
+        color: #3f394a;
       }
 
       .prose li { margin-bottom: 0.5rem; }
 
       .prose hr {
         border: none;
-        border-top: 1px solid var(--border);
+        border-top: 1px solid var(--color-border);
         margin: 3rem 0;
       }
 
-      /* Footer */
+      /* Footer matching landing/components/Footer.tsx (Deep Plum #2a2437) */
       footer.site-footer {
         margin-top: auto;
-        border-top: 1px solid var(--border);
-        padding: 2.75rem 0;
-        background: rgba(9, 13, 22, 0.6);
-        color: var(--text-subtle);
-        font-size: 0.875rem;
+        background: var(--color-ink);
+        color: var(--color-background);
+        padding: 3rem 0;
       }
     </style>
   </head>
@@ -275,12 +276,11 @@ const landingUrl = 'https://perezandres30.github.io/Landing_Presentation/';
           <img
             src={`${base}/img/logo-dark.png`}
             alt="Logo AnData"
-            style="height: 34px; width: auto; object-fit: contain; display: block; transition: transform 0.2s ease;"
-            class="header-logo-img"
+            style="height: 38px; width: auto; object-fit: contain; display: block; transition: transform 0.25s ease;"
           />
-          <span style="font-size: 1.25rem; font-weight: 800; color: #fff; letter-spacing: -0.02em;">AnData</span>
+          <span style="font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; color: var(--color-ink); letter-spacing: -0.02em;">AnData</span>
         </a>
-        <nav style="display: flex; align-items: center; gap: 1rem;">
+        <nav style="display: flex; align-items: center; gap: 0.75rem;">
           <a href={`${base}/`} class="nav-link">Artículos</a>
           <a href={landingUrl} target="_blank" rel="noopener" class="nav-link-landing">
             Portafolio ↗
@@ -289,27 +289,31 @@ const landingUrl = 'https://perezandres30.github.io/Landing_Presentation/';
       </div>
     </header>
 
-    <main class="content-column" style="padding-top: 2.75rem; padding-bottom: 5rem; flex: 1;">
+    <main class="content-column" style="padding-top: 3.5rem; padding-bottom: 5.5rem; flex: 1;">
       <slot />
     </main>
 
-    <!-- Footer with Author Bio and Navigation -->
+    <!-- Footer matching Landing Footer -->
     <footer class="site-footer">
       <div class="content-column">
-        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: gap; gap: 1rem;">
-          <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <div style="width: 36px; height: 36px; border-radius: 50%; overflow: hidden; border: 1.5px solid #6366f1; flex-shrink: 0; box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+          <div style="display: flex; align-items: center; gap: 0.85rem;">
+            <div style="width: 44px; height: 44px; border-radius: 50%; overflow: hidden; border: 2px solid var(--color-accent); flex-shrink: 0; box-shadow: 0 4px 14px rgba(255, 122, 89, 0.4);">
               <img src={`${base}/img/yo.jpg`} alt="Andrés Pérez" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
             </div>
             <div style="text-align: left;">
-              <div style="color: #fff; font-weight: 600; font-size: 0.875rem;">Andrés Pérez</div>
-              <div style="font-size: 0.75rem; color: #64748b;">AnData · Desarrollo y arquitectura en la nube</div>
+              <div style="color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 1rem;">Andrés Pérez · AnData</div>
+              <div style="font-size: 0.8rem; color: rgba(255, 247, 237, 0.75);">Desarrollo de software y arquitectura en la nube</div>
             </div>
           </div>
-          <div style="display: flex; gap: 1rem; align-items: center; font-size: 0.8rem;">
-            <a href={landingUrl} target="_blank" rel="noopener" style="color: #94a3b8; text-decoration: none;">Portafolio</a>
-            <a href="https://github.com/PerezAndres30" target="_blank" rel="noopener" style="color: #94a3b8; text-decoration: none;">GitHub</a>
-            <span>© {new Date().getFullYear()}</span>
+          <div style="display: flex; gap: 1rem; align-items: center; font-size: 0.875rem;">
+            <a href={landingUrl} target="_blank" rel="noopener" style="color: rgba(255, 247, 237, 0.85); text-decoration: none; padding: 0.4rem 0.9rem; border: 1px solid rgba(255, 247, 237, 0.3); border-radius: 9999px; transition: all 0.2s ease;">
+              Portafolio ↗
+            </a>
+            <a href="https://github.com/PerezAndres30" target="_blank" rel="noopener" style="color: rgba(255, 247, 237, 0.85); text-decoration: none; padding: 0.4rem 0.9rem; border: 1px solid rgba(255, 247, 237, 0.3); border-radius: 9999px; transition: all 0.2s ease;">
+              GitHub ↗
+            </a>
+            <span style="color: rgba(255, 247, 237, 0.5); font-size: 0.8rem;">© {new Date().getFullYear()}</span>
           </div>
         </div>
       </div>
@@ -331,13 +335,13 @@ const landingUrl = 'https://perezandres30.github.io/Landing_Presentation/';
           const btn = document.createElement('button');
           btn.innerText = 'Copiar';
           btn.style.position = 'absolute';
-          btn.style.top = '0.65rem';
-          btn.style.right = '0.65rem';
-          btn.style.background = '#1e293b';
-          btn.style.color = '#94a3b8';
-          btn.style.border = '1px solid #334155';
-          btn.style.borderRadius = '0.35rem';
-          btn.style.padding = '0.2rem 0.55rem';
+          btn.style.top = '0.75rem';
+          btn.style.right = '0.75rem';
+          btn.style.background = 'rgba(255, 247, 237, 0.12)';
+          btn.style.color = '#fff7ed';
+          btn.style.border = '1px solid rgba(255, 247, 237, 0.25)';
+          btn.style.borderRadius = '0.4rem';
+          btn.style.padding = '0.25rem 0.65rem';
           btn.style.fontSize = '0.75rem';
           btn.style.cursor = 'pointer';
           btn.style.transition = 'all 0.15s ease';
@@ -350,8 +354,8 @@ const landingUrl = 'https://perezandres30.github.io/Landing_Presentation/';
               btn.style.borderColor = '#34d399';
               setTimeout(() => {
                 btn.innerText = 'Copiar';
-                btn.style.color = '#94a3b8';
-                btn.style.borderColor = '#334155';
+                btn.style.color = '#fff7ed';
+                btn.style.borderColor = 'rgba(255, 247, 237, 0.25)';
               }, 2000);
             });
           });
