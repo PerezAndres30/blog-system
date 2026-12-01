@@ -67,19 +67,27 @@ export function FloatingCard() {
           };
         });
       for (let i = 1; i < stops.length; i++) stops[i].A = Math.max(stops[i].A, stops[i - 1].A + 1);
-      if (stops.length) {
+      if (stops.length && stops[0].w > 20 && stops[0].h > 20) {
         baseW = stops[0].w;
         baseH = stops[0].h;
         o.style.width = `${baseW}px`;
         o.style.height = `${baseH}px`;
+        o.style.display = "block";
+        root.classList.add("card-on");
+      } else {
+        o.style.display = "none";
+        root.classList.remove("card-on");
+        return;
       }
       render();
     };
 
     const place = (x: number, y: number, w: number, h: number, rz: number, rx: number, ry: number, op: number) => {
+      if (baseW <= 20 || baseH <= 20) return;
       const cx = x + w / 2;
       const cy = y + h / 2;
       const s = w / baseW;
+      if (!Number.isFinite(s) || s <= 0 || s > 5) return;
       c.style.transform =
         `translate3d(${cx - baseW / 2}px, ${cy - baseH / 2}px, 0) perspective(1400px) ` +
         `rotateZ(${rz}deg) rotateX(${rx}deg) rotateY(${ry}deg) scale(${s})`;
@@ -134,8 +142,6 @@ export function FloatingCard() {
 
     const activate = () => {
       if (mq.matches) {
-        root.classList.add("card-on");
-        o.style.display = "block";
         measure();
       } else {
         root.classList.remove("card-on");
