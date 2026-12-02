@@ -16,7 +16,7 @@ const { Content } = await render(post);
 const d = post.data;
 const metricsUrl = import.meta.env.PUBLIC_METRICS_URL ?? '';
 const fmt = (x: Date) =>
-  x.toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  x.toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Mexico_City' });
 
 // Estimate reading time
 const bodyWords = post.body ? post.body.trim().split(/\s+/).length : 250;
