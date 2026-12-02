@@ -79,6 +79,9 @@ const landingUrl = 'https://perezandres30.github.io/Landing_Presentation/';
         margin: 0 auto;
         padding: 0 1.5rem;
       }
+      .content-column--wide {
+        max-width: 1120px;
+      }
 
       /* Reading Progress Bar at the top in warm Coral */
       #reading-progress {
@@ -556,7 +559,7 @@ const landingUrl = 'https://perezandres30.github.io/Landing_Presentation/';
       </div>
     </header>
 
-    <main class="content-column" style="padding-top: 3.5rem; padding-bottom: 5.5rem; flex: 1;">
+    <main class={`content-column ${isArticle ? '' : 'content-column--wide'}`} style="padding-top: 3.25rem; padding-bottom: 5.5rem; flex: 1;">
       <slot />
     </main>
 
