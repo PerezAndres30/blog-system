@@ -73,24 +73,15 @@ const readTimeMin = Math.max(1, Math.ceil(bodyWords / 200));
           </div>
         </div>
 
-        {/* Share buttons */}
+        {/* Share button */}
         <div style="display: flex; align-items: center; gap: 0.6rem;" id="share-buttons">
           <button
             id="copy-link-btn"
-            style="background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text-secondary); padding: 0.45rem 0.85rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.2s ease;"
+            style="background: var(--color-surface); border: 1px solid var(--color-border); color: var(--color-text-secondary); padding: 0.45rem 0.95rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.2s ease;"
             title="Copiar enlace del artículo"
           >
             🔗 <span id="copy-btn-text">Compartir</span>
           </button>
-          <a
-            id="share-wa-btn"
-            target="_blank"
-            rel="noopener"
-            style="background: var(--color-surface); border: 1px solid var(--color-border); color: #059669; padding: 0.45rem 0.75rem; border-radius: 9999px; font-size: 0.85rem; text-decoration: none; transition: all 0.2s ease;"
-            title="Compartir por WhatsApp"
-          >
-            💬
-          </a>
         </div>
       </div>
     </header>
