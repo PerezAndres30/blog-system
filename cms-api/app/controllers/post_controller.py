@@ -1,8 +1,9 @@
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, Header, Query, Response
 
-from app.dependencies import Access, current_user, get_metrics_service, get_post_service, reader
+from app.dependencies import Access, current_user, get_idempotency_service, get_metrics_service, get_post_service, reader
 from app.models import User
 from app.schemas.post import PostCreate, PostCreated, PostList, PostOut, PostPreview, PostStats, PostUpdate
+from app.services.idempotency_service import IdempotencyService
 from app.services.metrics_service import MetricsService
 from app.services.post_service import PostService
 
@@ -10,8 +11,17 @@ router = APIRouter(prefix="/api/posts", tags=["posts"])
 
 
 @router.post("", response_model=PostCreated, status_code=201)
-def create_post(data: PostCreate, service: PostService = Depends(get_post_service), user: User = Depends(current_user)):
-    return service.create(data, author_id=user.id)
+def create_post(
+    data: PostCreate,
+    service: PostService = Depends(get_post_service),
+    user: User = Depends(current_user),
+    idempotency: IdempotencyService = Depends(get_idempotency_service),
+    idempotency_key: str | None = Header(default=None),
+):
+    def create() -> dict:
+        return PostCreated.model_validate(service.create(data, author_id=user.id)).model_dump(mode="json")
+
+    return idempotency.run(f"posts:{user.id}", idempotency_key, data.model_dump(mode="json"), create)
 
 
 @router.get("", response_model=PostList)

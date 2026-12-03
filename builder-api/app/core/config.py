@@ -8,6 +8,9 @@ class Settings(BaseSettings):
     webhook_secret: str = "dev-webhook-secret"
     service_api_key: str = "dev-builder-key"
 
+    rate_limit_per_second: int = 50  # por consumidor (0 = sin límite)
+    idempotency_hours: int = 24
+
     cms_url: str = "http://localhost:8000"
     cms_api_key: str = "dev-api-key"
 

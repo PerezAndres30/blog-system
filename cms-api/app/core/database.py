@@ -13,7 +13,8 @@ if _is_sqlite:
 else:
     _kwargs["pool_pre_ping"] = True
 
-engine = create_engine(settings.database_url, **_kwargs)
+# hide_parameters: los valores (correos, hashes) no aparecen en los errores que van a los logs
+engine = create_engine(settings.database_url, hide_parameters=True, **_kwargs)
 
 if _is_sqlite:
 

@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from app import models  # noqa: F401
 from app.core.database import Base, engine
+from app.core.rate_limit import traffic_limiter
 from app.integrations.astro_builder import AstroBuilder
 from app.integrations.cms_client import CmsClient
 from app.integrations.pages_deployer import PagesDeployer
@@ -51,6 +52,7 @@ def fakes(monkeypatch):
 
 @pytest.fixture()
 def client(fakes):
+    traffic_limiter.reset()
     Base.metadata.drop_all(engine)
     with TestClient(app) as c:
         yield c

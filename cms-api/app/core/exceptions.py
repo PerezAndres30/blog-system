@@ -3,6 +3,7 @@
 
 class AppError(Exception):
     status_code = 400
+    headers: dict | None = None
 
     def __init__(self, message: str):
         super().__init__(message)
@@ -33,3 +34,11 @@ class ServiceUnavailableError(AppError):
 class ForbiddenError(AppError):
     """El usuario está autenticado pero su rol no alcanza para la acción."""
     status_code = 403
+
+
+class RateLimitedError(AppError):
+    status_code = 429
+
+    def __init__(self, retry_after: int, message: str = "Demasiadas solicitudes"):
+        super().__init__(message)
+        self.headers = {"Retry-After": str(retry_after)}

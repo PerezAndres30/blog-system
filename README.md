@@ -26,6 +26,18 @@ Administrador ─▶ CMS API :8000 ──webhook──▶ Builder API :8001 ─�
 - [`PROBAR.md`](PROBAR.md): cómo probarlo (automático y manual).
 - [`DESPLEGAR_AWS.md`](DESPLEGAR_AWS.md): cómo desplegar las 3 APIs en AWS (para estudiantes).
 
+## Condiciones de operación
+
+| Condición | Dónde | Detalle |
+|---|---|---|
+| `Idempotency-Key` (opcional) | `POST /api/posts` y `POST /build/start` | Con la misma clave, durante 24 h se devuelve el resultado original. Otros datos: `422`; petición en curso: `409` |
+| Límite de tráfico | Las tres APIs | 50 peticiones por segundo por IP: `429` con `Retry-After` (`/health` queda fuera) |
+| Límite de login | CMS | 10 intentos por minuto por IP (`LOGIN_RATE_PER_MIN`) |
+| Datos en logs | CMS y Builder | Correos enmascarados y sin parámetros SQL |
+| Retención de visitas | Métricas | `VIEW_RETENTION_DAYS` (0 = conservar todo) |
+
+Los límites son por proceso (en memoria).
+
 ## Qué se cambió respecto a tus proyectos originales
 
 **CMS** — nuevo `GET /api/posts/{id}/stats` (JWT) que consulta a Métricas desde el servidor, con su servicio `metrics_service.py`, error `503` y 9 pruebas; variables `METRICS_URL` y `METRICS_API_KEY`; `.env.example` listo para pruebas locales.

@@ -8,7 +8,7 @@ from mongomock_motor import AsyncMongoMockClient
 from app.core import database as db
 from app.core.config import settings
 from app.main import app
-from app.core.rate_limit import track_limiter
+from app.core.rate_limit import track_limiter, traffic_limiter
 
 KEY = {"X-API-Key": settings.api_key}
 BROWSER = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Firefox/130.0", "Origin": "http://localhost:4321"}
@@ -19,6 +19,7 @@ def client():
     app.state.use_default_db = False
     db.set_collection(AsyncMongoMockClient()["metrics"]["views"])
     track_limiter.reset()
+    traffic_limiter.reset()
     with TestClient(app) as c:
         yield c
 

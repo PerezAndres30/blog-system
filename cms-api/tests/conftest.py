@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from app import models  # noqa: F401
 from app.core.database import Base, SessionLocal, engine
+from app.core.rate_limit import login_limiter, traffic_limiter
 from app.core.security import hash_password
 from app.main import app
 from app.models import User
@@ -17,6 +18,8 @@ from app.services import webhook_service
 
 @pytest.fixture()
 def client():
+    login_limiter.reset()
+    traffic_limiter.reset()
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     with SessionLocal() as db:

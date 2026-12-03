@@ -10,7 +10,7 @@ if settings.database_url.startswith("sqlite"):
     if settings.database_url in ("sqlite://", "sqlite:///:memory:"):
         _kwargs["poolclass"] = StaticPool
 
-engine = create_engine(settings.database_url, **_kwargs)
+engine = create_engine(settings.database_url, hide_parameters=True, **_kwargs)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

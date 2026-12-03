@@ -28,3 +28,15 @@ async def ensure_indexes() -> None:
     col = collection()
     await col.create_index([("post_id", 1), ("created_at", -1)])
     await col.create_index([("post_id", 1), ("session_id", 1), ("created_at", -1)])
+    await ensure_retention(col)
+
+
+async def ensure_retention(col) -> None:
+    """Índice TTL según VIEW_RETENTION_DAYS. Se rehace si el plazo cambia y se quita si se desactiva."""
+    wanted = settings.retention_days * 86400 if settings.retention_days > 0 else None
+    current = (await col.index_information()).get("views_ttl")
+    if current and current.get("expireAfterSeconds") != wanted:
+        await col.drop_index("views_ttl")
+        current = None
+    if wanted and not current:
+        await col.create_index([("created_at", 1)], name="views_ttl", expireAfterSeconds=wanted)

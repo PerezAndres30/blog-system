@@ -9,6 +9,7 @@ from app.core.database import get_db
 from app.core.exceptions import UnauthorizedError
 from app.repositories.build_repository import BuildRepository
 from app.services.build_service import BuildService
+from app.services.idempotency_service import IdempotencyService
 
 
 def get_build_service(request: Request, db: Session = Depends(get_db)) -> BuildService:
@@ -23,3 +24,7 @@ def require_webhook_secret(x_webhook_secret: str | None = Header(default=None)) 
 def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
     if x_api_key is None or not hmac.compare_digest(x_api_key, settings.service_api_key):
         raise UnauthorizedError("API key inválida")
+
+
+def get_idempotency_service(db: Session = Depends(get_db)) -> IdempotencyService:
+    return IdempotencyService(db)

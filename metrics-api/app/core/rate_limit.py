@@ -24,3 +24,4 @@ class SlidingWindow:
 
 
 track_limiter = SlidingWindow()
+traffic_limiter = SlidingWindow()

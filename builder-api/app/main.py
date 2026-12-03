@@ -1,12 +1,14 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from app import models  # noqa: F401
 from app.controllers import build_controller, webhook_controller
 from app.core.config import settings
 from app.core.database import Base, SessionLocal, engine, ensure_columns
-from app.core.errors import register_error_handlers
+from app.core.errors import error_body, register_error_handlers
+from app.core.rate_limit import client_ip, traffic_limiter
 from app.core.utils import utcnow
 from app.repositories.build_repository import BuildRepository
 from app.services.pipeline_service import make_pipeline
@@ -40,6 +42,15 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="API de Orquestación (Builder)", version="1.0.0", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def limit_traffic(request: Request, call_next):
+    if request.url.path != "/health" and request.method != "OPTIONS":
+        wait = traffic_limiter.hit(client_ip(request), settings.rate_limit_per_second, 1)
+        if wait:
+            return JSONResponse(error_body(429, "Demasiadas solicitudes"), status_code=429, headers={"Retry-After": str(wait)})
+    return await call_next(request)
 register_error_handlers(app)
 app.include_router(webhook_controller.router)
 app.include_router(build_controller.router)

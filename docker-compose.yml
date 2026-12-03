@@ -49,6 +49,7 @@ services:
       MONGO_URL: "mongodb://mongo:27017"
       METRICS_API_KEY: "${METRICS_API_KEY}"
       BLOG_ORIGINS: "${BLOG_ORIGINS}"
+      VIEW_RETENTION_DAYS: "${VIEW_RETENTION_DAYS:-0}"
       GRAPHQL_IDE: "true"
 
 volumes: { pgdata: {}, mongodata: {}, builderdata: {} }

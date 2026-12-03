@@ -33,6 +33,9 @@ class Settings:
     # Protección de la mutation track (es pública)
     track_rate_per_min: int = int(os.getenv("TRACK_RATE_PER_MIN", "30"))   # por IP
     dedup_minutes: int = int(os.getenv("DEDUP_MINUTES", "30"))             # misma sesión + post
+    rate_limit_per_second: int = int(os.getenv("RATE_LIMIT_PER_SECOND", "50"))  # todo el servicio, por IP
+    # Días que se conserva cada visita; MongoDB borra las más antiguas. 0 = conservar todo
+    retention_days: int = int(os.getenv("VIEW_RETENTION_DAYS") or "0")
     graphql_ide: bool = os.getenv("GRAPHQL_IDE", "false").lower() == "true"  # GraphiQL solo en desarrollo
 
 

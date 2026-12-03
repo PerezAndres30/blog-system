@@ -14,6 +14,7 @@ from app.repositories.taxonomy_repository import CategoryRepository, TagReposito
 from app.repositories.user_repository import UserRepository
 from app.services import webhook_service
 from app.services.auth_service import AuthService
+from app.services.idempotency_service import IdempotencyService
 from app.services.landing_service import LandingService
 from app.services.metrics_service import MetricsService
 from app.services.post_service import PostService
@@ -38,6 +39,10 @@ def get_post_service(db: Session = Depends(get_db), notify=Depends(get_notifier)
 
 def get_landing_service(db: Session = Depends(get_db), notify=Depends(get_notifier)) -> LandingService:
     return LandingService(db, notify)
+
+
+def get_idempotency_service(db: Session = Depends(get_db)) -> IdempotencyService:
+    return IdempotencyService(db)
 
 
 def get_metrics_service() -> MetricsService:
