@@ -10,3 +10,4 @@ site/dist/
 site/.astro/
 site/src/content/posts/*.md
 !site/src/content/posts/.gitkeep
+admin-panel/
